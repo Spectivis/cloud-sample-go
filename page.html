@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-framework="go">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spectivis Cloud sample: Go</title>
+    <link rel="stylesheet" href="/starter.css">
+</head>
+<body>
+<div class="page">
+    <header class="top">
+        <span class="host">{{.Host}}</span>
+        <nav>
+            <a href="#guestbook">Guestbook</a>
+            <a class="outline" href="https://spectivis.com">Spectivis Cloud</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <div class="welcome-copy">
+                <h1>Your starter Go app</h1>
+                <p class="intro">Hosted on Spectivis Cloud. This guestbook uses the parts of the platform a plain Go app gets. Edit <code>page.html</code>, push, and the new version goes live.</p>
+
+                <ul class="services">
+                    <li>
+                        <span class="name">Database</span>
+                        <span class="detail"><span class="state ok">Connected</span> &middot; {{.Engine}}, {{len .Entries}} {{if eq (len .Entries) 1}}entry{{else}}entries{{end}} shown</span>
+                    </li>
+                    <li>
+                        <span class="name">Release</span>
+                        <span class="detail">The release command <code>./out migrate</code> creates the table before each deploy.</span>
+                    </li>
+                    <li>
+                        <span class="name">Uploads</span>
+                        <span class="detail">Photos are stored in the database, since a Go app has no persistent folder by default.</span>
+                    </li>
+                    <li>
+                        <span class="name">Health check</span>
+                        <span class="detail"><a href="/up"><code>/up</code></a> answers 200 without touching the database.</span>
+                    </li>
+                    <li>
+                        <span class="name">Worker</span>
+                        <span class="detail">Not in this sample. A Go app has no queue worker or scheduler by default.</span>
+                    </li>
+                </ul>
+
+                <div class="actions">
+                    <a class="button" href="#guestbook">Sign the guestbook</a>
+                    <a class="button quiet" href="https://spectivis.com">Open Spectivis Cloud</a>
+                </div>
+            </div>
+
+            <div class="panel" aria-hidden="true">
+                <dl class="panel-meta">
+                    <div><dt>Framework</dt><dd>net/http</dd></div>
+                    <div><dt>Runtime</dt><dd>{{.GoVersion}}</dd></div>
+                </dl>
+                <div class="panel-word">Go</div>
+            </div>
+        </section>
+
+        <section class="guestbook" id="guestbook">
+            <div>
+                <h2>Sign the guestbook</h2>
+                <p class="sub">Entries are stored in the database.</p>
+                <form class="form" method="post" action="/entries" enctype="multipart/form-data">
+                    <label class="field">Name <input name="name" value="{{.Form.Name}}" required maxlength="80" autocomplete="name"></label>
+                    <label class="field">Message <textarea name="message" required maxlength="500">{{.Form.Message}}</textarea></label>
+                    <label class="field">Photo <small>Optional, up to 2 MB</small><input type="file" name="photo" accept="image/*"></label>
+                    {{range .Errors}}<p class="error">{{.}}</p>{{end}}
+                    <button class="button" type="submit">Add entry</button>
+                </form>
+            </div>
+
+            <div>
+                <h2>Entries</h2>
+                <p class="sub">Newest first.</p>
+                {{if .Entries}}
+                <ul class="entries">
+                    {{range .Entries}}
+                    <li>
+                        <div class="who"><strong>{{.Name}}</strong><span class="when">{{.CreatedAt.UTC.Format "Jan 2, 15:04"}} UTC</span></div>
+                        <p>{{.Message}}</p>
+                        {{if .HasPhoto}}<img src="/photos/{{.ID}}" alt="Photo from {{.Name}}" loading="lazy">{{end}}
+                    </li>
+                    {{end}}
+                </ul>
+                {{else}}
+                <p class="empty">No entries yet.</p>
+                {{end}}
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <span>{{.GoVersion}} with net/http</span>
+        <a href="https://spectivis.com">spectivis.com</a>
+    </footer>
+</div>
+</body>
+</html>
