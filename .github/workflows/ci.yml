@@ -1,0 +1,33 @@
+# gofmt, go vet, race tests and a build on every pull request and push to
+# main. A public repository: GitHub's hosted runners cost nothing here, and it
+# cannot call the shared workflows in the private Spectivis/platform.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ["**/*.md"]
+
+# A new push to a pull request cancels its older run.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; echo "::error::run gofmt -w on the files above"; exit 1; }
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build ./...
