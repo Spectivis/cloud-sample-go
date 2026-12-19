@@ -1,6 +1,6 @@
 # Weekly dependency updates, grouped so each ecosystem opens one pull
-# request a week. Security updates still arrive as soon as they are
-# published.
+# request a week for minor and patch updates and one for majors. Security
+# updates still arrive as soon as they are published.
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -13,6 +13,9 @@ updates:
       gomod:
         patterns: ["*"]
         update-types: [minor, patch]
+      gomod-major:
+        patterns: ["*"]
+        update-types: [major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -23,3 +26,6 @@ updates:
       github_actions:
         patterns: ["*"]
         update-types: [minor, patch]
+      github_actions-major:
+        patterns: ["*"]
+        update-types: [major]
